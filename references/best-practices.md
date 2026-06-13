@@ -149,6 +149,18 @@ When a skill script or MCP tool may return output that exceeds byte budgets or c
 - CLI scripts: machine-readable status line + receipt path + bounded summary
 - MCP tools: structured envelope with `raw_total` / `truncated` fields
 
+### Error contract (failure is a fix entry point)
+
+A tool/script/hook error is not a dead end — it's the agent's next hop. Write the fix path into the error body itself; don't rely on external memory or docs. Failure output should include at least:
+
+- **Failure reason**: one line, with the key error text
+- **Next command**: a complete, copy-paste-ready invocation (to diagnose or retry)
+- **Bypass switch**: if one exists, with its precondition; if none, don't write one — don't invent it
+- **Receipt path**: where the full log / raw output is persisted
+- **Owner** (optional): only needed for shared hooks/CI with multiple maintainers
+
+A good shape: on failure, print an error summary + full output file path + a next-step hint. The error contract and output fencing are both contracts a tool owes the agent — fencing keeps output from flooding, the error contract keeps failures actionable.
+
 ## 5. Rule vs Skill responsibilities
 
 | Dimension | Rule | Skill |
